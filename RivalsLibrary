@@ -739,7 +739,7 @@ local Library do
             ["Dark Gradient"] = FromRGB(211, 211, 211),
             ["Inactive Text"] = FromRGB(185, 185, 185),
             ["Element"] = FromRGB(34, 39, 45),
-            ["Accent"] = FromRGB(191, 64, 191),
+            ["Accent"] = FromRGB(0, 150, 255),
             ["Border"] = FromRGB(32, 36, 42)
         },
 
