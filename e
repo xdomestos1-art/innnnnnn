@@ -16,6 +16,7 @@ local Library do
     local HttpService = game:GetService("HttpService")
     local TweenService = game:GetService("TweenService")
     local RunService = game:GetService("RunService")
+    local TextService = game:GetService("TextService")
     local Workspace = game:GetService("Workspace")
     local SoundService = cloneref and cloneref(game:GetService("SoundService")) or game:GetService("SoundService")
     local CoreGui = cloneref and cloneref(game:GetService("CoreGui")) or game:GetService("CoreGui")
@@ -111,6 +112,7 @@ local Library do
             ["GlobePublic"] = {"GlobePublic.png", "https://github.com/xdomestos1-art/innnnnnn/blob/main/icons/GlobePublic.png?raw=true"},
             ["GroupSearch"] = {"GroupSearch.png", "https://github.com/xdomestos1-art/innnnnnn/blob/main/icons/GroupSearch.png?raw=true"},
             ["Pen"] = {"Pen.png", "https://github.com/xdomestos1-art/innnnnnn/blob/main/icons/Pen.png?raw=true"},
+            ["Logo"] = {"L.png", "https://github.com/xdomestos1-art/innnnnnn/blob/main/icons/L.png?raw=true"},
         },
 
         -- Ignore below
@@ -733,7 +735,7 @@ local Library do
             ["Dark Gradient"] = FromRGB(211, 211, 211),
             ["Inactive Text"] = FromRGB(185, 185, 185),
             ["Element"] = FromRGB(34, 39, 45),
-            ["Accent"] = FromRGB(0, 150, 255),
+            ["Accent"] = FromRGB(90, 185, 255),
             ["Border"] = FromRGB(32, 36, 42)
         },
 
@@ -1286,9 +1288,9 @@ Library.ChatSystem = function(self, Data)
             Name = "\0",
             ImageColor3 = FromRGB(0, 0, 0),
             ScaleType = Enum.ScaleType.Slice,
-            ImageTransparency = 0.78,
+            ImageTransparency = 0.65,
             BorderColor3 = FromRGB(0, 0, 0),
-            Size = UDim2New(1, 40, 1, 40),
+            Size = UDim2New(1, 46, 1, 46),
             AnchorPoint = Vector2New(0.5, 0.5),
             Image = "http://www.roblox.com/asset/?id=18245826428",
             BackgroundTransparency = 1,
@@ -1524,9 +1526,9 @@ Library.ChatSystem = function(self, Data)
             Name = "\0",
             ImageColor3 = FromRGB(0, 0, 0),
             ScaleType = Enum.ScaleType.Slice,
-            ImageTransparency = 0.75,
+            ImageTransparency = 0.6,
             BorderColor3 = FromRGB(0, 0, 0),
-            Size = UDim2New(1, 12, 1, 12),
+            Size = UDim2New(1, 16, 1, 16),
             AnchorPoint = Vector2New(0.5, 0.5),
             Image = "http://www.roblox.com/asset/?id=18245826428",
             BackgroundTransparency = 1,
@@ -2953,9 +2955,9 @@ end
                     Name = "\0",
                     ImageColor3 = FromRGB(0, 0, 0),
                     ScaleType = Enum.ScaleType.Slice,
-                    ImageTransparency = 0.8999999761581421,
+                    ImageTransparency = 0.699999988079071,
                     BorderColor3 = FromRGB(0, 0, 0),
-                    Size = UDim2New(1, 25, 1, 25),
+                    Size = UDim2New(1, 32, 1, 32),
                     AnchorPoint = Vector2New(0.5, 0.5),
                     Image = "http://www.roblox.com/asset/?id=18245826428",
                     BackgroundTransparency = 1,
@@ -6105,9 +6107,20 @@ end
         Library.Window = function(self, Data)
             Data = Data or { }
 
+            local IgnoreLogo = Data.IgnoreLogo
+            if IgnoreLogo == nil then
+                IgnoreLogo = Data.ignorelogo
+            end
+            if IgnoreLogo == nil then
+                IgnoreLogo = false
+            end
+
             local Window = {
-                Name = Data.Name or Data.name or "Midnight Hub",
-                Logo = Data.Logo or Data.logo or "135215559087473",
+                Name = Data.Name or Data.name or "Hub",
+                Suffix = Data.Suffix or Data.suffix or "",
+                Ends = tonumber(Data.Ends or Data.ends),
+                IgnoreLogo = IgnoreLogo,
+                Logo = Data.Logo or Data.logo or "Logo",
                 FadeSpeed = Data.FadeSpeed or Data.fadespeed or 0.2,
                 Version = Data.Version or Data.version or "v1.0.0 alpha",
                 Size = not IsMobile and UDim2New(0, 620, 0, 511) or UDim2New(0, 511, 0, 459),
@@ -6118,6 +6131,48 @@ end
                 Items = { },
                 IsOpen = false
             }
+
+            local WindowLogo = Library.Images[Window.Logo] and Library:GetImage(Window.Logo) or Library:ResolveIcon(Window.Logo)
+
+            local BuildTitle = function(Text, Suffix)
+                Text = tostring(Text or "")
+
+                if StringFind(Text, "Midnight | ", 1, true) ~= 1 then
+                    Text = "Midnight | " .. Text
+                end
+
+                return Text .. tostring(Suffix or "")
+            end
+
+            local TitleText = BuildTitle(Window.Name, Window.Suffix)
+
+            local ExpiryText
+            if Window.Ends then
+                local TotalSeconds = MathMax(0, Window.Ends)
+                local Days = MathFloor(TotalSeconds / 86400)
+                local Hours = MathFloor((TotalSeconds % 86400) / 3600)
+
+                if TotalSeconds > 3456000 then
+                    ExpiryText = "Expires: Never"
+                elseif Days > 0 then
+                    ExpiryText = StringFormat("Expires in: %d days, %d hours", Days, Hours)
+                else
+                    ExpiryText = StringFormat("Expires in: %d hours", Hours)
+                end
+            end
+
+            local TopbarHeight = ExpiryText and 47 or 35
+            local ShowLogo = Window.IgnoreLogo ~= true
+            local LogoSize = ExpiryText and 30 or 22
+            local LogoY = ExpiryText and 21 or 15
+            local ContentX = ShowLogo and (8 + LogoSize + 7) or 10
+
+            local FormatTitle = function(Text)
+                local Accent = Library.Theme.Accent
+                local AccentHex = StringFormat("#%02X%02X%02X", MathFloor(Accent.R * 255), MathFloor(Accent.G * 255), MathFloor(Accent.B * 255))
+
+                return (StringGSub(Text, "Midnight", "Mid<font color=\"" .. AccentHex .. "\">night</font>", 1))
+            end
 
             local Items = { } do
                 Items["MainFrame"] = Instances:Create("Frame", {
@@ -6201,9 +6256,9 @@ end
                     Name = "\0",
                     ImageColor3 = FromRGB(0, 0, 0),
                     ScaleType = Enum.ScaleType.Slice,
-                    ImageTransparency = 0.8999999761581421,
+                    ImageTransparency = 0.699999988079071,
                     BorderColor3 = FromRGB(0, 0, 0),
-                    Size = UDim2New(1, 25, 1, 25),
+                    Size = UDim2New(1, 32, 1, 32),
                     AnchorPoint = Vector2New(0.5, 0.5),
                     Image = "http://www.roblox.com/asset/?id=18245826428",
                     BackgroundTransparency = 1,
@@ -6216,7 +6271,7 @@ end
                 Items["Topbar"] = Instances:Create("Frame", {
                     Parent = Items["MainFrame"].Instance,
                     Name = "\0",
-                    Size = UDim2New(1, 0, 0, 35),
+                    Size = UDim2New(1, 0, 0, TopbarHeight),
                     BorderColor3 = FromRGB(0, 0, 0),
                     ZIndex = 2,
                     BorderSizePixel = 0,
@@ -6263,6 +6318,23 @@ end
                     return RGBSequence{RGBSequenceKeypoint(0, FromRGB(255, 255, 255)), RGBSequenceKeypoint(1, Library.Theme["Dark Gradient"])}
                 end})
 
+                if ShowLogo then
+                    Items["Logo"] = Instances:Create("ImageLabel", {
+                        Parent = Items["Topbar"].Instance,
+                        Name = "\0",
+                        Image = WindowLogo,
+                        ScaleType = Enum.ScaleType.Fit,
+                        AnchorPoint = Vector2New(0, 0.5),
+                        Position = UDim2New(0, 8, 0, LogoY),
+                        Size = UDim2New(0, LogoSize, 0, LogoSize),
+                        ZIndex = 2,
+                        BorderSizePixel = 0,
+                        BackgroundTransparency = 1,
+                        BorderColor3 = FromRGB(0, 0, 0),
+                        BackgroundColor3 = FromRGB(255, 255, 255)
+                    })
+                end
+
                 Items["Title"] = Instances:Create("TextLabel", {
                     Parent = Items["Topbar"].Instance,
                     Name = "\0",
@@ -6274,14 +6346,19 @@ end
                     RichText = true,
                     TextColor3 = FromRGB(255, 255, 255),
                     BorderColor3 = FromRGB(0, 0, 0),
-                    Text = Window.Name,
+                    Text = FormatTitle(TitleText),
                     BackgroundTransparency = 1,
                     TextXAlignment = Enum.TextXAlignment.Left,
-                    Position = UDim2New(0, 8, 0.5, 0),
+                    Position = UDim2New(0, ContentX, 0, 18),
                     BorderSizePixel = 0,
                     AutomaticSize = Enum.AutomaticSize.X,
                     BackgroundColor3 = FromRGB(255, 255, 255)
-                })  Items["Title"]:AddToTheme({TextColor3 = "Text"})
+                })  Items["Title"]:AddToTheme({
+                    TextColor3 = "Text",
+                    Text = function()
+                        return FormatTitle(TitleText)
+                    end
+                })
 
                 Instances:Create("UIPadding", {
                     Parent = Items["Title"].Instance,
@@ -6289,52 +6366,113 @@ end
                     PaddingRight = UDimNew(0, 0)
                 })
 
-                Items["CloseButton"] = Instances:Create("ImageButton", {
+                if ExpiryText then
+                    Items["Expiry"] = Instances:Create("TextLabel", {
+                        Parent = Items["Topbar"].Instance,
+                        Name = "\0",
+                        FontFace = Library.Font,
+                        TextSize = 11,
+                        Text = ExpiryText,
+                        TextColor3 = FromRGB(185, 185, 185),
+                        BackgroundTransparency = 1,
+                        TextXAlignment = Enum.TextXAlignment.Left,
+                        Position = UDim2New(0, ContentX, 0, 27),
+                        Size = UDim2New(0, 0, 0, 13),
+                        AutomaticSize = Enum.AutomaticSize.X,
+                        ZIndex = 2,
+                        BorderSizePixel = 0,
+                        BorderColor3 = FromRGB(0, 0, 0),
+                        BackgroundColor3 = FromRGB(255, 255, 255)
+                    })  Items["Expiry"]:AddToTheme({TextColor3 = "Inactive Text"})
+                end
+
+                Items["SearchButton"] = Instances:Create("TextButton", {
                     Parent = Items["Topbar"].Instance,
                     Name = "\0",
+                    Text = "",
+                    AutoButtonColor = false,
+                    AnchorPoint = Vector2New(1, 0.5),
+                    Position = UDim2New(1, -8, 0, 23),
+                    Size = UDim2New(0, 30, 0, 30),
+                    ZIndex = 5,
+                    BorderSizePixel = 0,
+                    BackgroundColor3 = FromRGB(34, 39, 45)
+                })  Items["SearchButton"]:AddToTheme({BackgroundColor3 = "Element"})
+
+                Instances:Create("UICorner", {
+                    Parent = Items["SearchButton"].Instance,
+                    Name = "\0",
+                    CornerRadius = UDimNew(0, 6)
+                })
+
+                Instances:Create("UIStroke", {
+                    Parent = Items["SearchButton"].Instance,
+                    Name = "\0",
+                    Color = FromRGB(32, 36, 42),
+                    Transparency = 0.4,
+                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                }):AddToTheme({Color = "Border"})
+
+                Instances:Create("ImageLabel", {
+                    Parent = Items["SearchButton"].Instance,
+                    Name = "\0",
+                    Image = "rbxassetid://71924825350727",
                     ScaleType = Enum.ScaleType.Fit,
-                    BorderColor3 = FromRGB(0, 0, 0),
-                    Size = UDim2New(0, 17, 0, 17),
-                    AutoButtonColor = false,
-                    AnchorPoint = Vector2New(1, 0.5),
-                    Image = "rbxassetid://76001605964586",
+                    AnchorPoint = Vector2New(0.5, 0.5),
+                    Position = UDim2New(0.5, 0, 0.5, 0),
+                    Size = UDim2New(0, 18, 0, 18),
                     BackgroundTransparency = 1,
-                    Position = UDim2New(1, -7, 0.5, 0),
-                    ZIndex = 2,
                     BorderSizePixel = 0,
-                    BackgroundColor3 = FromRGB(255, 255, 255)
-                })  Items["CloseButton"]:AddToTheme({ImageColor3 = "Image"})
+                    ZIndex = 6,
+                    ImageColor3 = FromRGB(255, 255, 255)
+                }):AddToTheme({ImageColor3 = "Image"})
 
-                Items["MinimizeButton"] = Instances:Create("ImageButton", {
+                Items["SearchFrame"] = Instances:Create("Frame", {
                     Parent = Items["Topbar"].Instance,
                     Name = "\0",
-                    BorderColor3 = FromRGB(0, 0, 0),
-                    Size = UDim2New(0, 17, 0, 17),
-                    AutoButtonColor = false,
                     AnchorPoint = Vector2New(1, 0.5),
-                    Image = "rbxassetid://94817928404736",
-                    BackgroundTransparency = 1,
-                    Position = UDim2New(1, -27, 0.5, -5),
-                    ZIndex = 2,
+                    Position = UDim2New(1, -44, 0, 23),
+                    Size = UDim2New(0, 0, 0, 30),
+                    Visible = false,
+                    ClipsDescendants = true,
+                    ZIndex = 4,
                     BorderSizePixel = 0,
-                    BackgroundColor3 = FromRGB(255, 255, 255)
-                })  Items["MinimizeButton"]:AddToTheme({ImageColor3 = "Image"})
+                    BackgroundColor3 = FromRGB(34, 39, 45)
+                })  Items["SearchFrame"]:AddToTheme({BackgroundColor3 = "Element"})
 
-                Items["UnMinimizeButton"] = Instances:Create("ImageButton", {
-                    Parent = Items["Topbar"].Instance,
+                Instances:Create("UICorner", {
+                    Parent = Items["SearchFrame"].Instance,
                     Name = "\0",
-                    BorderColor3 = FromRGB(0, 0, 0),
-                    Size = UDim2New(0, 17, 0, 17),
-                    ImageTransparency = 1,
-                    AutoButtonColor = false,
-                    AnchorPoint = Vector2New(1, 0.5),
-                    Image = "rbxassetid://77419631183448",
+                    CornerRadius = UDimNew(0, 6)
+                })
+
+                Instances:Create("UIStroke", {
+                    Parent = Items["SearchFrame"].Instance,
+                    Name = "\0",
+                    Color = FromRGB(32, 36, 42),
+                    Transparency = 0.4,
+                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                }):AddToTheme({Color = "Border"})
+
+                Items["SearchInput"] = Instances:Create("TextBox", {
+                    Parent = Items["SearchFrame"].Instance,
+                    Name = "\0",
+                    FontFace = Library.Font,
+                    PlaceholderText = "Search this page...",
+                    PlaceholderColor3 = FromRGB(185, 185, 185),
+                    Text = "",
+                    TextColor3 = FromRGB(255, 255, 255),
+                    TextSize = 13,
                     BackgroundTransparency = 1,
-                    Position = UDim2New(1, -27, 0.5, 0),
-                    ZIndex = 2,
-                    BorderSizePixel = 0,
-                    BackgroundColor3 = FromRGB(255, 255, 255)
-                })  Items["UnMinimizeButton"]:AddToTheme({ImageColor3 = "Image"})
+                    AnchorPoint = Vector2New(0, 0.5),
+                    Position = UDim2New(0, 10, 0.5, 0),
+                    Size = UDim2New(1, -20, 0, 18),
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                    ClipsDescendants = true,
+                    ClearTextOnFocus = false,
+                    ZIndex = 5,
+                    BorderSizePixel = 0
+                })  Items["SearchInput"]:AddToTheme({TextColor3 = "Text", PlaceholderColor3 = "Inactive Text"})
 
                 Instances:Create("UIStroke", {
                     Parent = Items["MainFrame"].Instance,
@@ -6349,8 +6487,8 @@ end
                     Name = "\0",
                     BorderColor3 = FromRGB(0, 0, 0),
                     BackgroundTransparency = 1,
-                    Position = UDim2New(0, 0, 0, 35),
-                    Size = UDim2New(1, 0, 1, -35),
+                    Position = UDim2New(0, 0, 0, TopbarHeight),
+                    Size = UDim2New(1, 0, 1, -TopbarHeight),
                     ClipsDescendants = true,
                     ZIndex = 2,
                     BorderSizePixel = 0,
@@ -6377,7 +6515,7 @@ end
                         Parent = Items["FloatingButton"].Instance,
                         BorderColor3 = FromRGB(0, 0, 0),
                         Name = "\0",
-                        Image = Library:ResolveIcon(Window.Logo),
+                        Image = WindowLogo,
                         BackgroundTransparency = 1,
                         AnchorPoint = Vector2New(0.5, 0.5),
                         Position = UDim2New(0.5, 0, 0.5, 0),
@@ -6401,6 +6539,133 @@ end
 
                 UserInputService.MouseIconEnabled = true
             end
+
+            local SearchOpen = false
+            local CurrentSearch = ""
+            local SearchVisibility = { }
+            local SearchTween
+
+            local RestoreSearchVisibility = function()
+                for Instance, Visible in SearchVisibility do
+                    if Instance and Instance.Parent then
+                        Instance.Visible = Visible
+                    end
+                end
+
+                SearchVisibility = { }
+            end
+
+            local SetSearchVisibility = function(Instance, Visible)
+                if SearchVisibility[Instance] == nil then
+                    SearchVisibility[Instance] = Instance.Visible
+                end
+
+                Instance.Visible = SearchVisibility[Instance] and Visible
+            end
+
+            Window.ApplySearch = function(self, Text)
+                if Text ~= nil then
+                    CurrentSearch = Text
+                end
+
+                local Query = StringLower(tostring(CurrentSearch or ""))
+
+                RestoreSearchVisibility()
+
+                if Query == "" then
+                    return
+                end
+
+                local CurrentPage = Library.CurrentPage
+                local PageSearchData = CurrentPage and Library.SearchItems[CurrentPage]
+
+                if not PageSearchData then
+                    return
+                end
+
+                local Sections = { }
+
+                for _, SearchData in PageSearchData do
+                    local ItemInstance = SearchData.Item and SearchData.Item.Instance
+
+                    if not ItemInstance then
+                        continue
+                    end
+
+                    local Name = StringLower(tostring(SearchData.Name or ""))
+                    local Matches = StringFind(Name, Query, 1, true) ~= nil
+
+                    SetSearchVisibility(ItemInstance, Matches)
+
+                    local SectionInstance = ItemInstance.Parent and ItemInstance.Parent.Parent
+
+                    if SectionInstance then
+                        Sections[SectionInstance] = Sections[SectionInstance] or Matches
+                    end
+                end
+
+                for SectionInstance, HasMatch in Sections do
+                    SetSearchVisibility(SectionInstance, HasMatch)
+                end
+            end
+
+            local SetSearchOpen = function(Bool)
+                SearchOpen = Bool
+
+                if SearchTween and SearchTween.Tween then
+                    SearchTween.Tween:Cancel()
+                end
+
+                if Bool then
+                    Items["SearchFrame"].Instance.Visible = true
+                end
+
+                SearchTween = Items["SearchFrame"]:Tween(TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+                    Size = UDim2New(0, Bool and 180 or 0, 0, 30)
+                })
+
+                if Bool then
+                    task.delay(0.15, function()
+                        if SearchOpen then
+                            pcall(function()
+                                Items["SearchInput"].Instance:CaptureFocus()
+                            end)
+                        end
+                    end)
+                else
+                    pcall(function()
+                        Items["SearchInput"].Instance:ReleaseFocus()
+                    end)
+
+                    Items["SearchInput"].Instance.Text = ""
+                    CurrentSearch = ""
+                    Window:ApplySearch("")
+
+                    task.delay(0.26, function()
+                        if not SearchOpen then
+                            Items["SearchFrame"].Instance.Visible = false
+                        end
+                    end)
+                end
+            end
+
+            Items["SearchButton"]:Connect("MouseButton1Down", function()
+                SetSearchOpen(not SearchOpen)
+            end)
+
+            Items["SearchButton"]:OnHover(function()
+                Items["SearchButton"]:Tween(nil, {BackgroundColor3 = Library:GetLighterColor(Library.Theme.Element, 1.45)})
+            end)
+
+            Items["SearchButton"]:OnHoverLeave(function()
+                Items["SearchButton"]:Tween(nil, {BackgroundColor3 = Library.Theme.Element})
+            end)
+
+            Items["SearchInput"]:Connect("Changed", function(Property)
+                if Property == "Text" then
+                    Window:ApplySearch(Items["SearchInput"].Instance.Text)
+                end
+            end)
 
             local Debounce = false 
 
@@ -6447,7 +6712,9 @@ end
             end
 
             function Window:SetText(Text)
-                Items["Title"].Instance.Text = Text
+                Window.Name = Text
+                TitleText = BuildTitle(Text, Window.Suffix)
+                Items["Title"].Instance.Text = FormatTitle(TitleText)
             end
 
             Library:Connect(UserInputService.InputBegan, function(Input, GameProcessedEvent)
@@ -6459,30 +6726,6 @@ end
                 or tostring(Input.UserInputType) == Library.MenuKeybind then
                     Window:SetOpen(not Window.IsOpen)
                 end
-            end)
-
-            local IsMinimized = false
-            local OldSize = Items["MainFrame"].Instance.AbsoluteSize
-
-            Items["MinimizeButton"]:Connect("MouseButton1Down", function()
-                IsMinimized = not IsMinimized
-
-                if IsMinimized then
-                    OldSize = Items["MainFrame"].Instance.AbsoluteSize
-                    Items["MainFrame"]:Tween(nil, {Size = UDim2New(0, Items["MainFrame"].Instance.Size.X.Offset, 0, 35)})
-                    Items["MinimizeButton"]:Tween(nil, {ImageTransparency = 1})
-                    Items["UnMinimizeButton"]:Tween(nil, {ImageTransparency = 0})
-                else
-                    Items["MainFrame"]:Tween(nil, {Size = UDim2New(0, Items["MainFrame"].Instance.Size.X.Offset, 0, OldSize.Y)})
-                    Items["MinimizeButton"]:Tween(nil, {ImageTransparency = 0})
-                    Items["UnMinimizeButton"]:Tween(nil, {ImageTransparency = 1})
-                end
-            end)
-
-            Items["CloseButton"]:Connect("MouseButton1Down", function()
-                Window:SetOpen(false)
-                task.wait(0.1)
-                Library:Unload()
             end)
 
             Window.Items = Items
@@ -6727,6 +6970,10 @@ end
                     Items["Icon"]:Tween(nil, {ImageColor3 = Library.Theme.Accent, ImageTransparency = 0})
 
                     Library.CurrentPage = Page
+
+                    if Page.Window.ApplySearch then
+                        Page.Window:ApplySearch()
+                    end
                 else
                     Items["Text"].Instance.Visible = false 
                     Items["Inactive"]:ChangeItemTheme({BackgroundColor3 = "Inline"})
@@ -6935,6 +7182,10 @@ end
                     Items["Icon"]:Tween(nil, {ImageColor3 = Library.Theme.Accent, ImageTransparency = 0}) 
 
                     Library.CurrentPage = SubPage
+
+                    if SubPage.Window.ApplySearch then
+                        SubPage.Window:ApplySearch()
+                    end
                 else
                     Items["Text"].Instance.Visible = false 
                     Items["Inactive"]:ChangeItemTheme({BackgroundColor3 = "Inline"})
@@ -7843,9 +8094,9 @@ end
                     Name = "\0",
                     ImageColor3 = FromRGB(0, 0, 0),
                     ScaleType = Enum.ScaleType.Slice,
-                    ImageTransparency = 0.8999999761581421,
+                    ImageTransparency = 0.699999988079071,
                     BorderColor3 = FromRGB(0, 0, 0),
-                    Size = UDim2New(1, 25, 1, 25),
+                    Size = UDim2New(1, 32, 1, 32),
                     AnchorPoint = Vector2New(0.5, 0.5),
                     Image = "http://www.roblox.com/asset/?id=18245826428",
                     BackgroundTransparency = 1,
